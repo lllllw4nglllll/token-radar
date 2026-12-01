@@ -8,26 +8,116 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="mark">◔</span><div><h1>Token Launch Radar</h1><p class="sub" id="sub"></p></div></div>
-  <div class="model" id="modelBox"></div>
+  <div class="top-inner">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <div>
+        <h1>Token Launch Radar</h1>
+        <p id="subtitle" class="subtitle">ranking pre-token protocols…</p>
+      </div>
+    </div>
+    <div class="model-box" id="model-box">
+      <div class="model-head">
+        <span class="model-title">The model</span>
+        <span class="model-version" id="model-version"></span>
+      </div>
+      <code class="formula">implied = TVL × premium × likelihood × growth × maturity</code>
+      <ul class="model-notes">
+        <li><b>premium</b> — median mcap/TVL of the category's live tokens, clamped <span id="c-premium"></span>, else <span id="c-premdef"></span></li>
+        <li><b>likelihood</b> — <span id="c-like"></span> × how tokenized the category already is</li>
+        <li><b>growth</b> — 7-day TVL change, ratio → %, clamped <span id="c-growth"></span></li>
+        <li><b>maturity</b> — rises with days tracked, to a <span id="c-mature"></span>-day ceiling</li>
+      </ul>
+      <p class="disclaimer">A record's implied value is this radar's own estimate, not a prediction that a token comes.</p>
+    </div>
+  </div>
 </header>
-<main>
-  <section class="mix" id="mix"></section>
+
+<main class="wrap">
+  <section class="mix">
+    <h2>Where the board sits</h2>
+    <div class="mix-bar" id="mix-bar" role="img" aria-label="top categories by row count"></div>
+    <div class="mix-legend" id="mix-legend"></div>
+  </section>
+
   <section class="controls">
-    <label>Category<select id="cat"><option value="">all</option></select></label>
-    <label>Minimum TVL<select id="min"><option value="0">any</option><option value="5000000">$5M</option><option value="20000000">$20M</option><option value="50000000">$50M</option><option value="100000000">$100M</option><option value="500000000">$500M</option></select></label>
-    <label>Sort by<select id="sort"><option value="rank">model rank</option><option value="implied">implied value</option><option value="tvl">TVL</option><option value="peer">peer tokenization</option><option value="age">youngest</option></select></label>
-    <input id="q" type="search" placeholder="filter by name or slug" aria-label="search"><span class="count" id="count"></span>
+    <label>Category <select id="f-category"><option value="">All categories</option></select></label>
+    <label>Min TVL <select id="f-tvl">
+      <option value="0">Any</option>
+      <option value="10000000">$10M</option>
+      <option value="25000000">$25M</option>
+      <option value="50000000">$50M (floor)</option>
+      <option value="100000000">$100M</option>
+    </select></label>
+    <label>Sort <select id="f-sort">
+      <option value="rank">Rank</option>
+      <option value="implied">Implied value</option>
+      <option value="tvl">TVL</option>
+      <option value="peer">Tokenized %</option>
+      <option value="age">Age</option>
+    </select></label>
+    <label class="grow">Search <input id="f-search" type="search" placeholder="name or slug" autocomplete="off"></label>
+    <span class="count" id="count"></span>
   </section>
+
   <section class="sandbox">
-    <h2>Model sandbox</h2><p class="hint">Move three model constants to re-price the displayed values. The board's own rank stays fixed.</p>
-    <label>Growth weight <input id="gw" type="range" min="0" max="100" value="60"><span id="gwv"></span></label>
-    <label>Peer floor <input id="pf" type="range" min="0" max="80" value="30"><span id="pfv"></span></label>
-    <label>Premium factor <input id="pmf" type="range" min="40" max="200" value="100"><span id="pmfv"></span></label>
+    <h2>Model sandbox <span class="hint">re-price the board live</span></h2>
+    <div class="sliders">
+      <label>Growth weight <output id="o-growth"></output><input type="range" id="s-growth" min="0" max="1.2" step="0.05" value="0.6"></label>
+      <label>Peer floor <output id="o-peer"></output><input type="range" id="s-peer" min="0.3" max="1" step="0.05" value="0.3"></label>
+      <label>Premium factor <output id="o-premium"></output><input type="range" id="s-premium" min="0.5" max="2" step="0.05" value="1"></label>
+      <button id="s-reset" type="button">Reset</button>
+    </div>
+    <p class="sandbox-note" id="sandbox-note">Sliders at the model's own defaults.</p>
   </section>
-  <section class="boardwrap"><table class="board"><thead><tr><th>#</th><th>Protocol</th><th>Category</th><th class="num">TVL</th><th class="num">7d</th><th class="num">Implied value</th><th>Peer tokenized</th><th>Launch premium</th></tr></thead><tbody id="body"></tbody></table></section>
+
+  <section class="board">
+    <div class="table-scroll">
+      <table id="board">
+        <thead>
+          <tr>
+            <th class="num">#</th>
+            <th>Protocol</th>
+            <th>Category · chains</th>
+            <th class="num">TVL</th>
+            <th class="num">7d</th>
+            <th class="num">Implied value</th>
+            <th class="num">Tokenized</th>
+            <th class="num">Premium</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="empty" hidden>No protocol matches those filters.</p>
+  </section>
 </main>
-<aside class="detail" id="detail" hidden><button class="close" id="close" aria-label="close detail">×</button><div id="detailBody"></div></aside>
-<script src="../data.js"></script><script src="app.js"></script>
+
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <button class="close" id="drawer-close" type="button" aria-label="Close">×</button>
+    <h2 id="d-name"></h2>
+    <p class="d-slug" id="d-slug"></p>
+  </div>
+  <div class="drawer-body">
+    <div class="stat-grid">
+      <div class="stat"><span>Rank</span><b id="d-rank"></b></div>
+      <div class="stat"><span>Implied value</span><b id="d-implied"></b></div>
+      <div class="stat"><span>TVL</span><b id="d-tvl"></b></div>
+      <div class="stat"><span>Tokenized</span><b id="d-peer"></b></div>
+      <div class="stat"><span>Launch premium</span><b id="d-premium"></b></div>
+      <div class="stat"><span>Likelihood</span><b id="d-likelihood"></b></div>
+      <div class="stat"><span>Age</span><b id="d-age"></b></div>
+      <div class="stat"><span>7d</span><b id="d-change"></b></div>
+    </div>
+    <div class="d-meta"><span class="chip cat" id="d-category"></span><span class="chains" id="d-chains"></span></div>
+    <p class="d-flag" id="d-flag"></p>
+    <h3>How to farm it</h3>
+    <ol class="steps" id="d-steps"></ol>
+  </div>
+</aside>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
