@@ -8,63 +8,26 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand">
-    <span class="mark">◔</span>
-    <div>
-      <h1>Token Launch Radar</h1>
-      <p class="sub" id="sub"></p>
-    </div>
-  </div>
+  <div class="brand"><span class="mark">◔</span><div><h1>Token Launch Radar</h1><p class="sub" id="sub"></p></div></div>
   <div class="model" id="modelBox"></div>
 </header>
-
 <main>
   <section class="mix" id="mix"></section>
-
   <section class="controls">
-    <label>Category
-      <select id="cat"><option value="">all</option></select>
-    </label>
-    <label>Minimum TVL
-      <select id="min">
-        <option value="0">any</option><option value="5000000">$5M</option>
-        <option value="20000000">$20M</option><option value="50000000">$50M</option>
-        <option value="100000000">$100M</option><option value="500000000">$500M</option>
-      </select>
-    </label>
-    <label>Sort by
-      <select id="sort">
-        <option value="rank">model rank</option><option value="implied">implied value</option>
-        <option value="tvl">TVL</option><option value="peer">peer tokenization</option>
-        <option value="age">youngest</option>
-      </select>
-    </label>
-    <input id="q" type="search" placeholder="filter by name or slug" aria-label="search">
-    <span class="count" id="count"></span>
+    <label>Category<select id="cat"><option value="">all</option></select></label>
+    <label>Minimum TVL<select id="min"><option value="0">any</option><option value="5000000">$5M</option><option value="20000000">$20M</option><option value="50000000">$50M</option><option value="100000000">$100M</option><option value="500000000">$500M</option></select></label>
+    <label>Sort by<select id="sort"><option value="rank">model rank</option><option value="implied">implied value</option><option value="tvl">TVL</option><option value="peer">peer tokenization</option><option value="age">youngest</option></select></label>
+    <input id="q" type="search" placeholder="filter by name or slug" aria-label="search"><span class="count" id="count"></span>
   </section>
-
   <section class="sandbox">
-    <h2>Model sandbox</h2>
-    <p class="hint">Three of the model's constants, moved by you: the implied values below the board re-price and the rows re-rank. The board's own rank is untouched, so you can see whether a claim survives.</p>
+    <h2>Model sandbox</h2><p class="hint">Move three model constants to re-price the displayed values. The board's own rank stays fixed.</p>
     <label>Growth weight <input id="gw" type="range" min="0" max="100" value="60"><span id="gwv"></span></label>
     <label>Peer floor <input id="pf" type="range" min="0" max="80" value="30"><span id="pfv"></span></label>
     <label>Premium factor <input id="pmf" type="range" min="40" max="200" value="100"><span id="pmfv"></span></label>
   </section>
-
-  <section class="boardwrap">
-    <table class="board">
-      <thead><tr><th>#</th><th>Protocol</th><th>Category</th><th class="num">TVL</th><th class="num">7d</th><th class="num">Implied value</th><th>Peer tokenized</th><th>Launch premium</th></tr></thead>
-      <tbody id="body"></tbody>
-    </table>
-  </section>
+  <section class="boardwrap"><table class="board"><thead><tr><th>#</th><th>Protocol</th><th>Category</th><th class="num">TVL</th><th class="num">7d</th><th class="num">Implied value</th><th>Peer tokenized</th><th>Launch premium</th></tr></thead><tbody id="body"></tbody></table></section>
 </main>
-
-<aside class="detail" id="detail" hidden>
-  <button class="close" id="close" aria-label="close detail">×</button>
-  <div id="detailBody"></div>
-</aside>
-
-<script src="../data.js"></script>
-<script src="app.js"></script>
+<aside class="detail" id="detail" hidden><button class="close" id="close" aria-label="close detail">×</button><div id="detailBody"></div></aside>
+<script src="../data.js"></script><script src="app.js"></script>
 </body>
 </html>
